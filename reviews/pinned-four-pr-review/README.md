@@ -1,0 +1,3 @@
+# GitHub review package — December 3, 2026
+
+PR-17.md, PR-70.md, PR-81.md, PR-89.md are ready-to-post PR comments with pinned commands and credit. `executed.log` records fresh local execution of normalized fetched #17/#70 executable source and the exact extracted #81 predicate (not full checkout/hosted CI). `candidate.py` is a decision model, not a production patch. All eight unittest methods passed again. #89 static properties and existing CI verified, integration rebase and smoke not run. GitHub comment publication attempted on #17: HTTP 403 Resource not accessible by integration. No upstream comments, branches, or code changes made.
