@@ -1,0 +1,15 @@
+case	original_exit	original_row	candidate_exit	candidate_row
+exact_assertion	0	KILLED	0	KILLED
+exact_standalone	0	KILLED	0	KILLED
+prefix_collision	0	KILLED	2	CRASHED
+different_witness	2	CRASHED	2	CRASHED
+wrong_nonce	2	CRASHED	2	CRASHED
+plain_unrelated	2	CRASHED	2	CRASHED
+embedded_in_log	0	KILLED	2	CRASHED
+cross_stream	0	KILLED	2	CRASHED
+whitespace_suffix	0	KILLED	2	CRASHED
+correct_token_wrong_path	0	KILLED	0	KILLED
+decorative	1	SURVIVED	1	SURVIVED
+metadata_only	2	UNVERIFIABLE	2	UNVERIFIABLE
+content_only	1	SURVIVED	1	SURVIVED
+green_read	2	UNVERIFIABLE	2	UNVERIFIABLE
