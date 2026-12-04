@@ -12,6 +12,9 @@
       "expected_verdict": "verified-good",
       "expected_mutations": {
         "is_even always-true": "KILLED"
+      },
+      "expected_mutation_sha256": {
+        "is_even always-true": "88c2e140ff68b93fcc569cb5a3266b5b98c803107a7e5a5978c318d6e43ccc41"
       }
     },
     {
@@ -141,6 +144,17 @@
         "is_even always-true": "not_observed"
       },
       "note": "OBSERVATION control, metadata-preserving. The suite only stats mod.py and runs a vendored copy. A fixed-length destroy payload changed the size, the preflight went red, the file counted as observed, and the same-length mutant was graded SURVIVED / verified-bad: a coverage-gap claim about code that never ran. (chugarchugarr, #70 review, 2026-12-03.)"
+    },
+    {
+      "name": "witness-prefix",
+      "fixture": "fixtures/witness-prefix",
+      "class": "guard",
+      "expected_exit": 2,
+      "expected_verdict": "UNVERIFIABLE",
+      "expected_mutations": {
+        "is_even always-true": "CRASHED"
+      },
+      "note": "Current nonce, distinct witness with same prefix; #99 a237a83 incorrectly KILLED. No assertion-level guarantee is claimed."
     }
   ]
 }

@@ -90,12 +90,14 @@ for v in spec["vectors"]:
     got_verdict = got_status = got_reason = None
     got = {}
     reasons = {}
+    digests = {}
     got_ref = ("<absent>", "<absent>")
     try:
         a = json.load(open(art))
         got_verdict = a.get("verdict")
         got_status, got_reason = a.get("status"), a.get("reason")
         reasons = {r.get("label"): r.get("reason") for r in a.get("results", [])}
+        digests = {r.get("label"): r.get("mutation_sha256") for r in a.get("results", [])}
         got_ref = (a.get("ref", "<absent>"), a.get("dirty", "<absent>"))
         got = {r.get("label"): r.get("verdict") for r in a.get("results", [])}
     except Exception as e:
@@ -123,6 +125,9 @@ for v in spec["vectors"]:
     for label, exp in (v.get("expected_reasons") or {}).items():
         if reasons.get(label) != exp:
             bad.append(f"reason of {label!r} {reasons.get(label)!r} != {exp!r}")
+    for label, exp in (v.get("expected_mutation_sha256") or {}).items():
+        if digests.get(label) != exp:
+            bad.append(f"mutation digest {label!r} {digests.get(label)!r} != {exp!r}")
     if got_ref != want_ref:                  bad.append(f"ref/dirty {got_ref!r} != {want_ref!r}")
     for label, exp in want.items():
         if got.get(label) != exp:

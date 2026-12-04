@@ -2,20 +2,20 @@
   "profile": "mutation_survival.v0",
   "vectors": {
     "path": "mutation-survival-v0.vectors.json",
-    "sha256": "d46cd6dd2aecfc1a8935611b3750c1993fe1d4a35f8d11ce877187aacc8bf54d"
+    "sha256": "271660c196121389372899a4a10627fa06037c24288adb99807557d031e85d34"
   },
   "spec": {
     "path": "mutation-survival-v0.spec.md",
-    "sha256": "491501fb9e8cd327e94c8806a3a085fee67e9de740bed0d2f26be2cb12c895c0"
+    "sha256": "5e505a0aec5aaadaf50229cac5dc1d68c01e4e9e8a1efa9504218867c2f92995"
   },
   "checker": {
     "path": "check.py",
-    "sha256": "0c5e3e75c8ca2f89862bfeeb4bc3b2418197b78c233cc88913acc283a0baceb5"
+    "sha256": "2b6e2797d2e9e20ec44f792172f014f6f997b5d7c7a61e59fa2675db6acab163"
   },
   "dependencies": [
     {
       "path": "../../bin/recompute-mutation-survival",
-      "sha256": "0b5d65a085a6c444988df90f7c8b11d7b6b5b0feac9233f9b6ee8dc576e6706b"
+      "sha256": "9d7ad65e217b1a771d4f2da51ab7018489cd0b8a2ee0e79976850b4feab826cf"
     }
   ],
   "adapter": {

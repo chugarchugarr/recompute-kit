@@ -54,9 +54,12 @@ A `guard` mutation is **KILLED** only when both hold:
    `not_applied`, more than one is `ambiguous_application`; both are UNVERIFIABLE, because
    `replace(..., 1)` would otherwise mutate the first site, which need not be the site `must`
    refers to;
-2. the suite failed **and** the output contains the **attributed kill token**
+2. the suite failed **and** the output contains a complete **attributed kill record**
    `RECOMPUTE-KILL:<nonce>:<kill_witness>`, where `<nonce>` is the value of `RECOMPUTE_KILL_NONCE`
-   that the tool generated for **that one mutant run**.
+   that the tool generated for **that one mutant run**. The witness is a nonempty single-line string.
+   A record is a complete line equal to the token, or to `AssertionError: ` followed by the token
+   (the existing Python assertion emitter). Do not trim or substring-match the witness. LF/CRLF
+   terminate a record; the streams are separated, never concatenated into one record.
 
 A non-zero exit on its own is only evidence that the harness stopped. A crash, an import error,
 a syntax error or a usage error all satisfy it without any assertion having observed anything,
@@ -76,10 +79,22 @@ and each observation control) a fresh random nonce in `RECOMPUTE_KILL_NONCE` and
 caller's nonce through, and the intended assertion emits the token in its failure message, e.g.
 `assert not is_even(3), "RECOMPUTE-KILL:" + os.environ.get("RECOMPUTE_KILL_NONCE", "") + ":odd-rejected"`.
 Output that carries the witness text but not this run's token is **CRASHED**, with a reason saying
-the witness appeared unattributed. Each result row also records `mutation_sha256`, binding the
-verdict to the exact mutation: sha256 over the UTF-8 bytes of the compact, key-sorted JSON object
-`{"file", "find", "replace"}`, i.e. `json.dumps(obj, sort_keys=True, separators=(",", ":"),
-ensure_ascii=False)` (babyblueviper1, #99 review).
+the witness appeared unattributed. Each applied result records `mutation_sha256` over the projection `file`, `find`, `replace`.
+For v0, preserve the originally emitted SHA-256 preimage: UTF-8 bytes of
+`json.dumps(obj, sort_keys=True, separators=(", ", ": "), ensure_ascii=True)` with no BOM, newline
+or indentation. The keys are in the order `file`, `find`, `replace`; missing members project to null
+but are not thereby valid mutations. Use decoded strings, standard JSON escapes (lowercase `\u` hex,
+including U+007F and non-ASCII; supplementary characters use surrogate pairs), no normalization.
+This pins the legacy serializer, as requested by Pavlo and Federico. The compact preview at
+`77e14ee` / `a237a83` used the same schema id but different bytes. Preserve both sets of emitted
+records unchanged. Verify a compact preview only with independently established producer/encoding
+provenance; `ref` identifies the tested tree, not the producer. Do not silently try both encodings
+and call a digest match provenance. If provenance is absent, historical interpretation is unresolved.
+Any future compact format needs an explicit version and legacy verification rule.
+
+A token for `RULE_AB` is not a token for `RULE_A`, even in the correct run. A prefix collision is
+CRASHED / exit 2 in the absence of a surviving guard. The same exact-token principle as #100
+applies; it does not establish assertion-level attribution.
 
 **What the token establishes.** It is **run attribution**: the failing output came from code that
 read this mutant run's nonce. It is not, by itself, assertion-level semantic attribution: that the
@@ -104,6 +119,8 @@ Five more vectors each exist to red if a specific guard is removed:
 - `fixtures/crashing` — a mutant that dies without its witness is **CRASHED**, never a kill.
 - `fixtures/unrelated-exception` — an unrelated exception prints the witness text first; without
   the attributed token it is **CRASHED** / UNVERIFIABLE, not KILLED.
+- `fixtures/witness-prefix` — a different assertion emits a longer witness with the same prefix;
+  the declared witness is not refuted. Exact-record parsing must reject it.
 - `fixtures/metadata-only` — a size preflight on `mod.py` plus a vendored copy; the metadata-
   preserving control reports `not_observed`, not a false SURVIVED.
 - `fixtures/stale-bytecode` — execution freshness, below. Both of its mutants are pinned, not one:
@@ -185,8 +202,8 @@ So, once per file in the inventory, in its own throwaway copy: **destroy the fil
 
 | destroyed file → suite | conclusion |
 |---|---|
-| **RED** | the suite observes the file; grade its mutations normally |
-| **GREEN** | the suite never reads it; every mutation on it is `UNVERIFIABLE` / `not_observed` |
+| **RED** | sensitivity to this destructive control was observed; grade within this limited contract |
+| **GREEN** | sensitivity was not demonstrated; every mutation on it is `UNVERIFIABLE` / `not_observed` |
 
 `not_observed` is a **reason on UNVERIFIABLE**, not a fifth verdict, because the vocabulary already
 distinguishes causes by a reason travelling beside the marker and splitting it earns a sixth next
@@ -196,19 +213,21 @@ The payload is NUL bytes — invalid in Python source, JSON and Solidity alike �
 not quietly assume the target is Python.
 
 **Metadata-preserving.** The payload has the file's **exact byte length** and the file keeps its
-**original mtime**, so only a suite that reads the file's *content* can go red. With a fixed-length
+**original mtime**, so a size-only or mtime-only preflight cannot distinguish the control. Other
+metadata (e.g. ctime), content reads and unrelated failures can still affect the outcome. With a fixed-length
 payload, a test that only `stat()`ed the file (a size preflight) went red, the file counted as
 observed, and a same-length mutant on code that never ran was graded **SURVIVED / verified-bad**: a
 false coverage-gap claim. (chugarchugarr, #70 review, 2026-12-03.) Keeping the mtime is safe against
 stale bytecode only because every control runs in a fresh workspace with caches excluded.
 
-Residual, stated rather than hidden: a red for an unrelated content read (e.g. a suite that hashes
-the file without executing it) still reads as *observed*. Binding observation to execution of the
+Residual, stated rather than hidden: a red control does not prove the exact source executed, or
+even which read or failure caused the red. A green control does not prove the file was never read.
+`not_observed` means control sensitivity was not demonstrated, not absence of all reads. Binding observation to execution of the
 exact mutated subject needs an adapter (coverage or tracing), which this stdlib tool does not have.
 
 ## Precedence (normative)
 
-**`verified-bad` outranks `UNVERIFIABLE`.** A SURVIVED guard is a proven coverage gap; an
+**`verified-bad` outranks `UNVERIFIABLE`.** A SURVIVED guard records a green mutated run after the observation precondition, within the declared suite contract; an
 UNVERIFIABLE row is the *absence* of a result, and absence must not outrank evidence. Before this was
 fixed, a guard that survived alongside a stale anchor reported UNVERIFIABLE and exit `2` **while
 printing the survivor underneath it** — the human-readable output carried the refutation and the

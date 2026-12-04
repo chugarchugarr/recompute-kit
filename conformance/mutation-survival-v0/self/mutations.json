@@ -19,7 +19,7 @@
   },
   {
     "file": "bin/recompute-mutation-survival",
-    "find": "        elif token and token in out:",
+    "find": "        elif token and has_kill_token(out, token):",
     "replace": "        elif rc != 0:",
     "class": "guard",
     "label": "kill relation degraded to any non-zero exit",
@@ -78,7 +78,7 @@
     "class": "guard",
     "label": "observation control disabled (everything assumed observed)",
     "kill_witness": "FAIL stale-copy",
-    "must": "a mutation result means nothing unless the suite reads the file"
+    "must": "grading requires demonstrated destructive-control sensitivity"
   },
   {
     "file": "bin/recompute-mutation-survival",
@@ -91,12 +91,12 @@
   },
   {
     "file": "bin/recompute-mutation-survival",
-    "find": "        elif token and token in out:",
+    "find": "        elif token and has_kill_token(out, token):",
     "replace": "        elif witness and witness in out:",
     "class": "guard",
     "label": "kill attribution removed (witness text alone kills)",
     "kill_witness": "FAIL unrelated-exception",
-    "must": "a KILL MUST be attributed to the intended assertion in this mutant run, not to matching text"
+    "must": "a KILL MUST carry the exact witness record for this run"
   },
   {
     "file": "bin/recompute-mutation-survival",
@@ -115,5 +115,23 @@
     "label": "observation control keeps mtime",
     "kill_witness": "FAIL metadata-only",
     "must": "no vector stats mtime; declared probe so the gap is a named survivor, not counted as covered"
+  },
+  {
+    "file": "bin/recompute-mutation-survival",
+    "find": "        elif token and has_kill_token(out, token):",
+    "replace": "        elif token and token in out:",
+    "class": "guard",
+    "label": "exact witness record degraded to substring",
+    "kill_witness": "FAIL witness-prefix",
+    "must": "a longer, different witness MUST NOT certify the declared witness"
+  },
+  {
+    "file": "bin/recompute-mutation-survival",
+    "find": "sort_keys=True, separators=(\", \", \": \"), ensure_ascii=True)",
+    "replace": "sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False)",
+    "class": "guard",
+    "label": "historical digest encoding changed",
+    "kill_witness": "FAIL load-bearing",
+    "must": "the v0 mutation digest MUST retain historical serialization"
   }
 ]
