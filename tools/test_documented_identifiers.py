@@ -145,7 +145,7 @@ ENFORCED_TEXT = {f: f.read_text(encoding="utf-8", errors="replace").lower() for 
 
 
 def pinned_in_a_corpus(identifier):
-    """-> the enforced vectors files (declared and run) that carry this hash."""
+    """-> candidate declared/run vectors files containing the hash text; not a PINNED decision."""
     return pinned_in(identifier, ENFORCED_TEXT)
 
 
@@ -220,7 +220,7 @@ def substitution_refutes(identifier, root, vec_rel, suite, repin=True):
             return True, f"{', '.join(refuted)} refutes with 0x{bare[:8]}… replaced by 0x{other[:8]}…"
         return False, "after substitution: " + "; ".join(
             f"{l}: {'pass' if after[l].ok else after[l].kind}" for l in passing if l in after) + \
-            " — no comparison is shown to read this hash"
+            " — exact-value substitution did not refute a previously passing check"
 
 
 def pinned_by_substitution(identifier, root=None, enforced=None):
@@ -384,8 +384,8 @@ for ident, rec in sorted(found.items()):
         elif corpora:
             fails.append(
                 f"{ident} is quoted in {where} and sits in a declared, run vectors file "
-                f"({', '.join(corpora)}), but the substitution control does not show any check "
-                f"comparing it ({why}). Membership is not enforcement: bind it to a field a check "
+                f"({', '.join(corpora)}), but the substitution control does not establish exact-value sensitivity in a previously passing check "
+                f"({why}). Membership alone is not substitution sensitivity: bind it to a field a check "
                 "compares, derive it, or declare it.")
         else:
             fails.append(
